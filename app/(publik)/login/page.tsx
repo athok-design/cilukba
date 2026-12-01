@@ -24,7 +24,15 @@ export default function Login() {
       return;
     }
     setProses(true);
-    const { error } = await createClient().auth.signInWithPassword({ email: usernameKeEmail(username), password });
+    let error: unknown = null;
+    try {
+      ({ error } = await createClient().auth.signInWithPassword({ email: usernameKeEmail(username), password }));
+    } catch (err) {
+      console.error(err);
+      setGalat("Tidak bisa terhubung ke server. Coba lagi nanti.");
+      setProses(false);
+      return;
+    }
     if (error) {
       setGalat("Username atau password salah.");
       setProses(false);
