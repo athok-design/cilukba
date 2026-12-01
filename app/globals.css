@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #3b86dc;
+  --color-primary-dark: #1d3a66;
+  --color-primary-soft: #dcebfd;
+  --color-teal: #45b07d;
+  --color-teal-soft: #ddf3e6;
+  --color-bg: #e9f2fe;
+  --color-surface: #ffffff;
+  --color-ink: #1f3557;
+  --color-muted: #6b7f99;
+  --color-line: #e4ecf7;
+  --color-warning: #f2b84b;
+  --color-warning-soft: #fdf0d6;
+  --color-danger: #ef6b6b;
+  --color-danger-soft: #fde6e6;
+  --color-pink: #d77ad0;
+  --color-pink-soft: #f8e3f6;
+  --font-sans: "Nunito", ui-rounded, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html,
+body {
+  color: var(--color-ink);
+  background: #e6f0fd;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+/* ===== Latar langit (gradasi biru lembut seperti referensi) ===== */
+.latar-langit {
+  background:
+    radial-gradient(120% 70% at 85% 0%, #d3e6fd 0%, rgba(211, 230, 253, 0) 60%),
+    radial-gradient(90% 60% at 0% 10%, #dfeefe 0%, rgba(223, 238, 254, 0) 60%),
+    linear-gradient(180deg, #dbeafd 0%, #e8f2fe 45%, #eef5ff 100%);
+}
+
+/* fokus terlihat untuk aksesibilitas */
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* Kartu putih lembut, sudut bulat besar, bayangan biru tipis */
+.kartu {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 22px;
+  box-shadow:
+    0 1px 2px rgba(59, 134, 220, 0.06),
+    0 10px 30px -14px rgba(29, 58, 102, 0.22);
+  backdrop-filter: blur(6px);
+}
+
+/* Bingkai kaca untuk area dasbor (seperti panel putih di referensi) */
+.kaca {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+}
+
+.input {
+  width: 100%;
+  border: 1.5px solid var(--color-line);
+  background: #fff;
+  border-radius: 14px;
+  padding: 0.72rem 0.95rem;
+  font-size: 15px;
+  color: var(--color-ink);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
+}
+.input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.tombol-gradasi {
+  background: linear-gradient(180deg, #4b97e8 0%, #2f77cf 100%);
+  box-shadow: 0 6px 16px -6px rgba(47, 119, 207, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.tabel {
+  width: 100%;
+  font-size: 14px;
+}
+.tabel th {
+  text-align: left;
+  font-weight: 700;
+  color: var(--color-muted);
+  font-size: 12.5px;
+  padding: 0.65rem 0.75rem;
+  background: #f4f8ff;
+  border-bottom: 1px solid var(--color-line);
+  white-space: nowrap;
+}
+.tabel td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: middle;
+}
+.tabel tr:last-child td {
+  border-bottom: none;
+}
+
+/* animasi lembut untuk awan & bintang */
+@keyframes melayang {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.melayang { animation: melayang 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .melayang { animation: none; }
+}
+
+@media print {
+  aside, nav, header, .no-print, .latar-hiasan { display: none !important; }
+  body, .latar-langit { background: #fff !important; }
+}
