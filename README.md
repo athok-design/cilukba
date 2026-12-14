@@ -13,19 +13,19 @@ npm run dev        # buka http://localhost:3000
 
 File `.env.local` sudah berisi URL dan publishable key proyek Supabase **cilukba**.
 
-## Akun contoh
+## Akun Login
 
-| Peran | Username | Password |
-|---|---|---|
-| Kader Admin | `kader` | `cilukba123` |
-| Bidan | `bidan` | `cilukba123` |
-| Orang Tua (2 anak: Zahra, Nayla) | `bunda.zahra` | `cilukba123` |
-| Orang Tua (1 anak: Raka, ada rujukan otomatis) | `ibu.raka` | `cilukba123` |
-| Orang Tua (menunggu verifikasi) | `ayah.bima` | `cilukba123` |
+Login di `/login` memakai **username + password** (bukan email). Sandi terakhir diatur ulang pada 1 Desember 2026.
 
-Login memakai **username + password**. Di belakang layar, username dipetakan ke email internal `username@pengguna.cilukba.app` (tidak pernah dikirimi email). Pendaftaran orang tua lewat fungsi database `daftar_orang_tua`, sehingga tidak perlu konfirmasi email.
+| Peran | Nama | Username | Password |
+|---|---|---|---|
+| Kader Admin | Siti Kader | `kader` | `cilukba123` |
+| Bidan | Bidan Rina | `bidan` | `cilukba123` |
+| Orang Tua | muhamad atho'urrohman annawas | `atho` | `cilukba123` |
 
-Lupa password: belum ada reset mandiri (tidak ada email). Kader/admin bisa mengatur ulang dari Supabase Dashboard → Authentication → Users.
+Jika sandi diganti lewat menu Profil & Pengaturan, perbarui tabel ini. Sandi di database tersimpan teracak (hash), jadi tidak bisa dilihat kembali; kalau lupa, minta diatur ulang.
+
+Di belakang layar, username dipetakan ke email internal `username@pengguna.cilukba.app` (tidak pernah dikirimi email). Pendaftaran orang tua lewat fungsi database `daftar_orang_tua`, sehingga tidak perlu konfirmasi email.
 
 ## Struktur halaman
 

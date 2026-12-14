@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, Check, ClipboardEdit, Megaphone, Ruler, Scale, Syringe, ListChecks } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, ClipboardEdit, Megaphone, Ruler, Scale, Syringe, ListChecks } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { angka, tgl, umurBulan, umurTeks } from "@/lib/format";
 import type { Anak, Kunjungan, Layanan } from "@/lib/types";
 import { BarisInfo, Bidang, Kartu, LencanaNT, Pesan, StatusLencana, Tombol } from "@/components/ui";
 import Konfirmasi from "@/components/konfirmasi";
 import BuatRujukan from "@/components/buat-rujukan";
+import type { UkuranNormal } from "@/app/bidan/ukuran-normal/kelola-ukuran";
 
 const LANGKAH = [
   { no: 1, nama: "Pendaftaran", ikon: ClipboardEdit },
@@ -20,8 +21,26 @@ const LANGKAH = [
   { no: 6, nama: "Ringkasan", ikon: ListChecks },
 ];
 
-export default function FormKunjungan({ kunjungan, anak, sebelum, layanan, topik, mejaAwal }: {
-  kunjungan: Kunjungan; anak: Anak; sebelum: Kunjungan | null; layanan: Layanan[]; topik: string[]; mejaAwal?: number;
+type Luar = { label: string; nilai: string; normal: string; arah: "kurang" | "lebih" };
+
+/** Bandingkan hasil ukur dengan kisaran normal yang ditetapkan Bidan (per jenis kelamin dan umur). */
+function cekNormal(r: UkuranNormal | undefined, bb: string, tb: string, lk: string): Luar[] {
+  if (!r) return [];
+  const out: Luar[] = [];
+  const cek = (label: string, v: string, mn: number | null, mx: number | null, sat: string) => {
+    if (!v) return;
+    const x = Number(v);
+    if (mn != null && x < Number(mn)) out.push({ label, nilai: `${x} ${sat}`, normal: `${mn ?? "…"}–${mx ?? "…"} ${sat}`, arah: "kurang" });
+    else if (mx != null && x > Number(mx)) out.push({ label, nilai: `${x} ${sat}`, normal: `${mn ?? "…"}–${mx ?? "…"} ${sat}`, arah: "lebih" });
+  };
+  cek("Berat badan", bb, r.bb_min_kg, r.bb_max_kg, "kg");
+  cek("Panjang/tinggi badan", tb, r.tb_min_cm, r.tb_max_cm, "cm");
+  cek("Lingkar kepala", lk, r.lk_min_cm, r.lk_max_cm, "cm");
+  return out;
+}
+
+export default function FormKunjungan({ kunjungan, anak, sebelum, layanan, topik, mejaAwal, ukuranNormal = [] }: {
+  kunjungan: Kunjungan; anak: Anak; sebelum: Kunjungan | null; layanan: Layanan[]; topik: string[]; mejaAwal?: number; ukuranNormal?: UkuranNormal[];
 }) {
   const router = useRouter();
   const selesai = kunjungan.status === "selesai";
@@ -41,6 +60,10 @@ export default function FormKunjungan({ kunjungan, anak, sebelum, layanan, topik
   const [info, setInfo] = useState<string | null>(null);
   const [proses, setProses] = useState(false);
   const [dialog, setDialog] = useState(false);
+  const [anjuran, setAnjuran] = useState<Luar[] | null>(null);
+  const [sudahDianjurkan, setSudahDianjurkan] = useState<string>("");
+  const [rujukDariAnjuran, setRujukDariAnjuran] = useState(false);
+  const acuan = ukuranNormal.find((r) => r.jenis_kelamin === anak.jenis_kelamin && bln >= r.umur_min_bulan && bln <= r.umur_max_bulan);
   const bisaUbah = !selesai || koreksi;
   const set = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
 
@@ -83,6 +106,12 @@ export default function FormKunjungan({ kunjungan, anak, sebelum, layanan, topik
     if (error) { setG({ umum: error.message }); return false; }
     setInfo(selesai ? "Koreksi tersimpan. Data akan diverifikasi ulang oleh Bidan." : "Draf tersimpan.");
     if (lanjut) setMeja(lanjut);
+    if (meja === 2 || meja === 3) {
+      // Meja 2 hanya memeriksa berat; Meja 3 memeriksa semua ukuran yang sudah diisi.
+      const luar = cekNormal(acuan, f.berat_kg, meja === 3 ? f.tinggi_cm : "", meja === 3 ? f.lingkar_kepala_cm : "");
+      const kunci = luar.map((l) => l.label + l.nilai).join("|");
+      if (luar.length && kunci !== sudahDianjurkan) { setSudahDianjurkan(kunci); setAnjuran(luar); }
+    }
     router.refresh();
     return true;
   }
@@ -107,6 +136,7 @@ export default function FormKunjungan({ kunjungan, anak, sebelum, layanan, topik
     router.refresh();
   }
 
+  const alasanAnjuran = anjuran?.map((l) => `${l.label} ${l.nilai} (${l.arah === "kurang" ? "di bawah" : "di atas"} kisaran normal ${l.normal})`).join("; ");
   const layananBelum = layanan.filter((l) => l.status === "dikonfirmasi");
 
   return (
@@ -249,7 +279,7 @@ export default function FormKunjungan({ kunjungan, anak, sebelum, layanan, topik
             {g.berat_kg && <Pesan nada="merah">{g.berat_kg}</Pesan>}
             {!f.tinggi_cm && <Pesan nada="kuning">Panjang/tinggi badan belum diisi.</Pesan>}
             {layananBelum.length > 0 && layananBelum.some((l) => !dicatat.has(l.id)) && <Pesan nada="kuning">Ada layanan dikonfirmasi Bidan yang belum dicatat di Meja 5.</Pesan>}
-            {selesai && kunjungan.status_bb === "T" && <Pesan nada="kuning">Berat badan tidak naik dibanding bulan lalu. Jika dua bulan berturut-turut, sistem membuat rujukan untuk Bidan.</Pesan>}
+            {selesai && kunjungan.status_bb === "T" && <Pesan nada="kuning">Berat badan tidak naik dibanding bulan lalu, anak ditandai perlu dipantau. Jika bulan lalu juga tidak naik, sistem otomatis membuat rujukan untuk Bidan.</Pesan>}
             <div className="pt-2 border-t border-line">
               <p className="text-sm text-muted mb-2">Perlu pemeriksaan Bidan? Kirim rujukan dari sini.</p>
               <BuatRujukan anakId={anak.id} nama={anak.nama} kunjunganId={kunjungan.id} />
@@ -276,6 +306,36 @@ export default function FormKunjungan({ kunjungan, anak, sebelum, layanan, topik
           </div>
         )}
       </Kartu>
+
+      {anjuran && !rujukDariAnjuran && (
+        <div className="fixed inset-0 z-50 grid place-items-end md:place-items-center" role="alertdialog" aria-labelledby="judul-anjuran">
+          <div className="absolute inset-0 bg-primary-dark/35" />
+          <div className="relative bg-white w-full md:w-[480px] rounded-t-3xl md:rounded-3xl p-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="size-11 rounded-full bg-warning-soft grid place-items-center shrink-0"><AlertTriangle className="size-5 text-[#a26b0f]" /></div>
+              <h2 id="judul-anjuran" className="text-lg font-bold text-primary-dark">Anjuran: rujuk ke Bidan</h2>
+            </div>
+            <p className="text-[15px]">Hasil ukur {anak.nama} di luar kisaran normal yang ditetapkan Bidan untuk {anak.jenis_kelamin === "L" ? "laki-laki" : "perempuan"} umur {acuan?.umur_min_bulan}–{acuan?.umur_max_bulan} bulan:</p>
+            <ul className="space-y-2">
+              {anjuran.map((l) => (
+                <li key={l.label} className="rounded-xl bg-warning-soft px-4 py-2.5 text-sm">
+                  <strong>{l.label}: {l.nilai}</strong> · {l.arah === "kurang" ? "di bawah" : "di atas"} normal ({l.normal})
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-muted">Ini anjuran, bukan diagnosis. Periksa ulang angka timbangan/ukur. Jika sudah benar, sebaiknya anak diperiksa Bidan.</p>
+            <div className="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
+              <Tombol varian="secondary" onClick={() => setAnjuran(null)}>Lanjutkan tanpa rujukan</Tombol>
+              <Tombol onClick={() => setRujukDariAnjuran(true)}>Buat Rujukan ke Bidan</Tombol>
+            </div>
+          </div>
+        </div>
+      )}
+      {rujukDariAnjuran && (
+        <BuatRujukan tanpaTombol anakId={anak.id} nama={anak.nama} kunjunganId={kunjungan.id} bukaPaksa alasanAwal={alasanAnjuran}
+          onTerkirim={() => setInfo("Rujukan terkirim ke Bidan dan masuk ke Daftar Rujukan.")}
+          onTutup={() => { setRujukDariAnjuran(false); setAnjuran(null); }} />
+      )}
 
       <Konfirmasi buka={dialog} onBatal={() => setDialog(false)} onYa={selesaikan} proses={proses} labelYa="Ya, Simpan Kunjungan"
         judul="Selesaikan kunjungan?"

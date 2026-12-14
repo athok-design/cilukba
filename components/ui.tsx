@@ -94,7 +94,7 @@ export function StatusLencana({ status, selesaiLabel }: { status: string; selesa
 
 const NT: Record<string, [string, Nada]> = {
   N: ["N · Naik", "hijau"],
-  T: ["T · Tidak naik", "kuning"],
+  T: ["T · Tidak naik, perlu dipantau", "kuning"],
   B: ["B · Baru ditimbang", "biru"],
   O: ["O · Bulan lalu tidak ditimbang", "abu"],
 };

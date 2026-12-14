@@ -15,12 +15,18 @@ const ALASAN_CEPAT = [
 ];
 
 /** Tombol Kader untuk membuat rujukan; rujukan masuk ke Daftar Rujukan Bidan. */
-export default function BuatRujukan({ anakId, nama, kunjunganId, adaTerbuka = false, className = "" }: {
+export default function BuatRujukan({ anakId, nama, kunjunganId, adaTerbuka = false, className = "", bukaPaksa, alasanAwal, onTutup, onTerkirim, tanpaTombol }: {
   anakId: string; nama: string; kunjunganId?: string; adaTerbuka?: boolean; className?: string;
+  /** Dibuka dari luar (mis. pop-up anjuran rujuk) dengan alasan terisi. */
+  bukaPaksa?: boolean; alasanAwal?: string; onTutup?: () => void; onTerkirim?: () => void; tanpaTombol?: boolean;
 }) {
   const router = useRouter();
-  const [buka, setBuka] = useState(false);
+  const [bukaSendiri, setBuka] = useState(false);
   const [alasan, setAlasan] = useState("");
+  const [awalTerpakai, setAwalTerpakai] = useState<string | undefined>(undefined);
+  if (bukaPaksa && alasanAwal && awalTerpakai !== alasanAwal) { setAwalTerpakai(alasanAwal); setAlasan(alasanAwal); }
+  const buka = bukaSendiri || !!bukaPaksa;
+  const tutup = () => { setBuka(false); onTutup?.(); };
   const [proses, setProses] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
   const [sukses, setSukses] = useState(false);
@@ -31,19 +37,21 @@ export default function BuatRujukan({ anakId, nama, kunjunganId, adaTerbuka = fa
     const { error } = await createClient().from("rujukan").insert({ anak_id: anakId, kunjungan_id: kunjunganId ?? null, alasan: alasan.trim() });
     setProses(false);
     if (error) { setGalat(error.message); return; }
-    setBuka(false); setAlasan(""); setSukses(true);
+    setSukses(true); onTerkirim?.(); tutup(); setAlasan("");
     router.refresh();
   }
 
   return (
     <div className={className}>
-      <Tombol type="button" varian="secondary" onClick={() => { setGalat(null); setSukses(false); setBuka(true); }}>
-        <Stethoscope className="size-4" /> Buat Rujukan
-      </Tombol>
-      {sukses && <div className="mt-2"><Pesan nada="hijau">Rujukan terkirim ke Bidan dan masuk ke Daftar Rujukan.</Pesan></div>}
+      {!tanpaTombol && (
+        <Tombol type="button" varian="secondary" onClick={() => { setGalat(null); setSukses(false); setBuka(true); }}>
+          <Stethoscope className="size-4" /> Buat Rujukan
+        </Tombol>
+      )}
+      {sukses && !tanpaTombol && <div className="mt-2"><Pesan nada="hijau">Rujukan terkirim ke Bidan dan masuk ke Daftar Rujukan.</Pesan></div>}
       <Konfirmasi
         buka={buka}
-        onBatal={() => setBuka(false)}
+        onBatal={tutup}
         onYa={kirim}
         proses={proses}
         labelYa="Kirim ke Bidan"

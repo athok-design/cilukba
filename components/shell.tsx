@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   Bell, BookOpen, CalendarDays, ClipboardList, FileBarChart, HeartPulse, Home, LogOut, Menu, Search, ChevronDown,
-  MessageSquareText, Settings, Stethoscope, Syringe, UserCheck, Users, X, LineChart, Info, User, Baby, ShieldCheck,
+  MessageSquareText, Settings, Stethoscope, Syringe, UserCheck, Users, X, LineChart, Info, User, Baby, ShieldCheck, Ruler,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { Peran } from "@/lib/types";
@@ -28,6 +28,8 @@ const MENU: Record<Peran, Item[]> = {
     { href: "/bidan", label: "Beranda", ikon: Home, utama: true },
     { href: "/bidan/pemeriksaan", label: "Pemeriksaan & Gizi", ikon: LineChart, utama: true },
     { href: "/bidan/layanan", label: "Imunisasi & Vit. A", ikon: ShieldCheck },
+    { href: "/bidan/vitamin-a", label: "Jadwal Vitamin A", ikon: CalendarDays },
+    { href: "/bidan/ukuran-normal", label: "Ukuran Normal", ikon: Ruler },
     { href: "/bidan/rujukan", label: "Rujukan", ikon: Stethoscope, utama: true },
     { href: "/bidan/penyuluhan", label: "Penyuluhan Individu", ikon: MessageSquareText, utama: true },
     { href: "/bidan/balita", label: "Data Balita", ikon: Users },

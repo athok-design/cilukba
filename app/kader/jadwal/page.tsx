@@ -5,10 +5,10 @@ import KelolaJadwal from "./kelola-jadwal";
 
 export default async function P() {
   const supabase = await createClient();
-  const [jadwal, ortu, log] = await Promise.all([
+  const [jadwal, log, grup] = await Promise.all([
     supabase.from("jadwal").select("*").order("tanggal", { ascending: false }).limit(60),
-    supabase.from("profiles").select("id,nama,no_wa,setuju_wa").eq("role", "orang_tua").eq("status", "aktif").order("nama"),
-    supabase.from("pengingat_wa").select("jadwal_id,orang_tua_id,jenis,tanggal_jadwal,dikirim_at"),
+    supabase.from("pengingat_wa").select("jadwal_id,jenis,tanggal_jadwal,dikirim_at"),
+    supabase.from("pengaturan").select("wa_grup_nama,wa_grup_link").eq("id", 1).maybeSingle(),
   ]);
-  return <KelolaJadwal jadwal={(jadwal.data ?? []) as Jadwal[]} ortu={ortu.data ?? []} log={log.data ?? []} hariIni={hariIni()} />;
+  return <KelolaJadwal jadwal={(jadwal.data ?? []) as Jadwal[]} log={log.data ?? []} grup={grup.data} hariIni={hariIni()} />;
 }
