@@ -138,6 +138,7 @@ export default function FormKunjungan({ kunjungan, anak, sebelum, layanan, topik
 
   const alasanAnjuran = anjuran?.map((l) => `${l.label} ${l.nilai} (${l.arah === "kurang" ? "di bawah" : "di atas"} kisaran normal ${l.normal})`).join("; ");
   const layananBelum = layanan.filter((l) => l.status === "dikonfirmasi");
+  const bulanVitA = ["02", "08"].includes(kunjungan.tanggal.slice(5, 7));
 
   return (
     <>
@@ -238,8 +239,13 @@ export default function FormKunjungan({ kunjungan, anak, sebelum, layanan, topik
           <div className="space-y-4">
             <h2 className="text-lg font-semibold text-primary-dark">Meja 5 · Pelayanan</h2>
             <p className="text-sm text-muted">Catat imunisasi atau vitamin A yang sudah dikonfirmasi Bidan.</p>
+            {bulanVitA ? (
+              <Pesan nada="biru">Bulan ini bulan vitamin A (Februari/Agustus). Meja 5 untuk vitamin A dan imunisasi sesuai umur.</Pesan>
+            ) : (
+              <Pesan nada="abu">Bulan ini bukan bulan vitamin A. Meja 5 hanya untuk imunisasi sesuai umur.</Pesan>
+            )}
             {layanan.length === 0 ? (
-              <Pesan nada="abu">Belum ada konfirmasi layanan dari Bidan untuk anak ini.</Pesan>
+              <Pesan nada="abu">Tidak ada layanan untuk anak ini bulan ini, lanjut ke Ringkasan.</Pesan>
             ) : (
               <ul className="space-y-2">
                 {layanan.map((l) => {
